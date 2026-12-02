@@ -1,9 +1,10 @@
 # Lab 10 completion guide (Windows PowerShell)
 
-1. 1. GitHub first commit (important): 
+1. GitHub first commit (important): 
 Create a new repository `lab10-ship-a-model`.
 
 From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code. Do not edit bike_data.py. 
+
 2. First commit must contain only the original generator:
    ```powershell
    git status
