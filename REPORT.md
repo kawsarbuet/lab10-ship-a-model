@@ -1,11 +1,11 @@
 # Stationwatch hand-over note
-
+## 1.
 Stationwatch v0002 is the selected logistic regression model for estimating whether a Lakeshore Bike Share station will run empty within the next hour. From the repository root in PowerShell, set `$env:MODEL_ROOT="registry"` and `$env:MODEL_VERSION="v0002"`, then run `python -m stationwatch.serve`. A probability of at least 0.40 triggers a restocking warning for a human dispatcher.
-
+## 2.
 Positive-class F1 was selected because missed empty stations and unnecessary dispatches both matter. The majority baseline achieved 74.83% validation accuracy but zero F1 and recall. Six candidate settings were compared on identical validation rows. Logistic regression with C=0.1 led with F1 0.6863, followed by C=1.0 at 0.6830 and the strongest forest at 0.6742. The two logistic settings are effectively tied within the 0.005 F1 tolerance; the higher observed F1 determines the winner without establishing statistical superiority.
-
+## 3.
 Model seeds 42, 43 and 44 produced mean F1 0.6863 and range 0.6863–0.6863 on the fixed split. The repeated seed-42 validation metrics were identical. The archived final test results, calculated only for the selected model after selection, are accuracy 84.58%, F1 0.6912, precision 69.70% and recall 68.54%. Accuracy hides 95 missed empty stations and 90 false alarms.
-
+## 4.
 Settings are in `configs/`; `runs/runs.jsonl` records fingerprints, settings and code versions, while registry metadata records library versions and model hashes. Run `python -m stationwatch.cli sweep --config configs/base.yaml` to recreate numerical reports. The newer logged sweep matches all archived validation metrics but has a different fingerprint and a recorded Git commit. The archived final scores and registry still identify the original run as `unknown`; regenerated artifacts must be reconciled before claiming full reproduction.
-
+## 5.
 Local evidence shows Python 3.12.16, 12 passing tests (16.68 seconds), an 81.75% browser prediction and correct rejection of hour 99. The updated `reports/app_check.txt` records Gradio 6.5.1, the startup line and the missing-version response for v9999, completing the four evidence categories. Fresh-clone checks and fingerprint reconciliation remain unverified. The data are synthetic; real station histories, seasonal drift, calibration and dispatch outcomes remain untested. Use warnings with human oversight and validate on real operational data before deployment.

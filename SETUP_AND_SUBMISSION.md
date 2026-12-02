@@ -1,14 +1,11 @@
 # Lab 10 completion guide (Windows PowerShell)
 
-1. GitHub first commit (important): 
+## 1. GitHub first commit (important): 
 Create a new repository `lab10-ship-a-model`.
 
 From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code. Do not edit bike_data.py. 
-<<<<<<< HEAD
 
-=======
->>>>>>> cefd19d (Updated README and REPORT and SETUP files)
-2. First commit must contain only the original generator:
+## 2. First commit must contain only the original generator:
    ```powershell
    git status
    git clone https://github.com/kawsarbuet/lab10-ship-a-model
@@ -19,7 +16,7 @@ From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code
    git show --stat HEAD
    git push
    ```
-3. Create the environment:
+## 3. Create the environment:
    ```powershell
    conda env create -f environment.yml
    conda activate lab10-ship-a-model
@@ -36,7 +33,7 @@ From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code
    python -m pytest
    ```
    Resolve any remaining lint errors manually. Initial formatting/lint verification was not possible here.
-4. Commit configuration, data and packaging first, then training and tracking:
+## 4. Commit configuration, data and packaging first, then training and tracking:
    ```powershell
    git add .gitignore .env.example environment.yml requirements.txt requirements-dev.txt pyproject.toml configs/ src/stationwatch/__init__.py src/stationwatch/config.py src/stationwatch/data.py
    git commit -m "Add validated configuration and fixed data split"
@@ -48,7 +45,7 @@ From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code
    git commit -m "Add Gradio service and automated tests"
    git push
    ```
-5. The supplied registry/reports are preliminary actual results. Move them outside the repository to a NEW backup folder (never overwrite old models), then regenerate with the required Python version. Remove any inherited STATIONWATCH_* environment overrides first unless intentional.
+## 5. The supplied registry/reports are preliminary actual results. Move them outside the repository to a NEW backup folder (never overwrite old models), then regenerate with the required Python version. Remove any inherited STATIONWATCH_* environment overrides first unless intentional.
    ```powershell
    New-Item -ItemType Directory ../lab10-preliminary-backup
    Move-Item registry,reports ../lab10-preliminary-backup/
@@ -56,7 +53,7 @@ From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code
    Get-Content reports/final.json
    ```
    The log records the current Git commit; the original build used unknown. Review the validation ranking, tie rule, seed repeats and final results. Update README and REPORT to match your actual outputs and remove preliminary wording only after verification. Do not change the winner based on test scores. If numbers differ, document the difference rather than hiding it.
-6. Start and test the Gradio app:
+## 6. Start and test the Gradio app:
    ```powershell
    $env:MODEL_ROOT="registry"
    $env:MODEL_VERSION="v0002"
@@ -69,7 +66,7 @@ From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code
    $env:MODEL_VERSION="v0002"
    ```
    Record the missing-version message. Save all four pieces of evidence to reports/app_check.txt. The supplied evidence is from a real local API check here, not your own browser.
-7. Commit results and both versions (unlike Lab 09, registry weights MUST be committed):
+## 7. Commit results and both versions (unlike Lab 09, registry weights MUST be committed):
    ```powershell
    git add registry/ reports/ README.md REPORT.md SETUP_AND_SUBMISSION.md
    git commit -m "Record measured results and ship two model versions"
@@ -78,5 +75,5 @@ From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code
    git log --oneline
    git ls-files registry/ reports/
    ```
-8. Fresh clone into a different folder. Create the environment from environment.yml on a clean machine or verify the same pinned environment. Run all three mandatory checks. To reproduce without overwriting the committed versions, run the same sweep in the fresh clone with `--registry-dir registry_recheck --runs-dir runs --reports reports_recheck`; compare numerical metrics, not path/commit/version metadata. The default command regenerates reports/ and appends versions; alternatively move registry/reports outside the clone first and use the default command. Repeat the app evidence separately. Do not commit the temporary reproduction folder. Start the committed model and test it.
-9. Submit the GitHub URL only in Blackboard. Public, or private shared only with the instructor. Confirm accessibility. No Hugging Face or Docker needed. Ensure five meaningful commits, two versions, exact README headings, 250–400 word report, and no credentials in Git history.
+## 8. Fresh clone into a different folder. Create the environment from environment.yml on a clean machine or verify the same pinned environment. Run all three mandatory checks. To reproduce without overwriting the committed versions, run the same sweep in the fresh clone with `--registry-dir registry_recheck --runs-dir runs --reports reports_recheck`; compare numerical metrics, not path/commit/version metadata. The default command regenerates reports/ and appends versions; alternatively move registry/reports outside the clone first and use the default command. Repeat the app evidence separately. Do not commit the temporary reproduction folder. Start the committed model and test it.
+## 9. Submit the GitHub URL only in Blackboard. Public, or private shared only with the instructor. Confirm accessibility. No Hugging Face or Docker needed. Ensure five meaningful commits, two versions, exact README headings, 250–400 word report, and no credentials in Git history.
