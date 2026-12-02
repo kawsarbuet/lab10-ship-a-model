@@ -1,0 +1,62 @@
+{
+  "run": "logistic_c0.1",
+  "settings": {
+    "seed": 42,
+    "model_type": "logistic",
+    "c": 0.1,
+    "n_estimators": 100,
+    "max_depth": 6,
+    "threshold": 0.4,
+    "runs_dir": "runs",
+    "registry_dir": "registry"
+  },
+  "fingerprint": "6f47de3d3e25403405c6203dea5ad28f99f41db6866d73d6b5a30c82d28b4db0",
+  "split_seed": 42,
+  "code_version": "unknown",
+  "validation": {
+    "accuracy": 0.84,
+    "f1": 0.6862745098039216,
+    "precision": 0.6774193548387096,
+    "recall": 0.695364238410596,
+    "tn": 798,
+    "fp": 100,
+    "fn": 92,
+    "tp": 210
+  },
+  "baseline": {
+    "accuracy": 0.7483333333333333,
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tn": 898,
+    "fp": 0,
+    "fn": 302,
+    "tp": 0
+  },
+  "test": {
+    "accuracy": 0.8458333333333333,
+    "f1": 0.6911519198664441,
+    "precision": 0.696969696969697,
+    "recall": 0.6854304635761589,
+    "tn": 808,
+    "fp": 90,
+    "fn": 95,
+    "tp": 207
+  },
+  "seed_f1": [
+    0.6862745098039216,
+    0.6862745098039216,
+    0.6862745098039216
+  ],
+  "seed_mean": 0.6862745098039215,
+  "seed_range": [
+    0.6862745098039216,
+    0.6862745098039216
+  ],
+  "effectively_tied": [
+    "logistic_c0.1",
+    "logistic_c1.0"
+  ],
+  "comparison_version": "v0001",
+  "shipped_version": "v0002"
+}

@@ -1,0 +1,11 @@
+# Stationwatch hand-over note (draft for review)
+
+I propose shipping Stationwatch v0002, a logistic regression model that estimates the chance a station will run out of bikes in the next hour. From the repository root in PowerShell, set `$env:MODEL_ROOT="registry"` and `$env:MODEL_VERSION="v0002"`, then run `python -m stationwatch.serve`. A probability of at least 0.40 raises a warning for the dispatcher to consider replenishment.
+
+I selected positive-class F1 because missing empty stations matters and unnecessary warnings consume van capacity. The majority baseline achieved 74.83% validation accuracy but zero F1 and zero recall. Six candidate settings were compared on the same validation rows. Logistic regression with C=0.1 achieved F1 0.6863, compared with 0.6830 for C=1.0 and 0.6742 for the strongest forest. The two leading logistic settings are effectively tied under the declared 0.005 F1 practical tolerance. I chose the higher observed F1, without claiming statistical superiority.
+
+On the fixed split, model seeds 42, 43 and 44 each produced F1 0.6863 (mean 0.6863; range 0.6863–0.6863). A repeated seed-42 run produced identical metrics. The chosen model alone was evaluated on the held-out test rows after selection: accuracy 84.58%, F1 0.6912, precision 69.70% and recall 68.54%. Accuracy hides the 95 missed empty stations and 90 false alarms; both affect dispatch planning.
+
+The YAML settings are in configs/, and runs/runs.jsonl records settings, training fingerprints and code versions. Registry metadata also records library versions and the model hash. Run `python -m stationwatch.cli sweep --config configs/base.yaml` to recreate the numerical reports; app evidence is captured separately. These initial measurements were produced using Python 3.13.5; the required Python 3.12 environment and fresh-clone checks still need local confirmation.
+
+All training data are invented. I have not tested real station histories, seasonal drift, calibrated probabilities or actual van scheduling outcomes. I recommend a monitored pilot with real records before using warnings operationally, and human review of dispatch decisions. Revise this note after reproducing the results locally, without selecting settings using test scores.

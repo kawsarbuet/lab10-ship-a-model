@@ -1,0 +1,47 @@
+{
+  "run": "logistic_c1.0",
+  "settings": {
+    "seed": 42,
+    "model_type": "logistic",
+    "c": 1.0,
+    "n_estimators": 100,
+    "max_depth": 6,
+    "threshold": 0.4,
+    "runs_dir": "runs",
+    "registry_dir": "registry"
+  },
+  "fingerprint": "6f47de3d3e25403405c6203dea5ad28f99f41db6866d73d6b5a30c82d28b4db0",
+  "split_seed": 42,
+  "code_version": "unknown",
+  "validation": {
+    "accuracy": 0.8383333333333334,
+    "f1": 0.6830065359477124,
+    "precision": 0.6741935483870968,
+    "recall": 0.6920529801324503,
+    "tn": 797,
+    "fp": 101,
+    "fn": 93,
+    "tp": 209
+  },
+  "baseline": {
+    "accuracy": 0.7483333333333333,
+    "f1": 0.0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tn": 898,
+    "fp": 0,
+    "fn": 302,
+    "tp": 0
+  },
+  "test": null,
+  "version": "v0001",
+  "model_sha256": "15d6bb7a82c0584f6faf1f66de3f0f0f4987d48c59a864cea29fccf1a4166678",
+  "libraries": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.8.0",
+    "joblib": "1.5.3",
+    "PyYAML": "6.0.3",
+    "gradio": "6.5.1"
+  }
+}

@@ -1,2 +1,79 @@
-# lab10-ship-a-model
-Lakeshore Bike Share has stations where bikes run out at busy times. The operations lead wants a warning, one hour ahead, that a station is about to run empty, so a van can be sent early. You are given a table of invented station-hour records.
+# stationwatch: will this station run out of bikes?
+
+Model card: [registry/v0002/MODEL_CARD.md](registry/v0002/MODEL_CARD.md)
+
+Run (PowerShell): `$env:MODEL_ROOT="registry"; $env:MODEL_VERSION="v0002"; python -m stationwatch.serve`
+
+## What it does
+Stationwatch estimates the probability of a station running empty within the next hour, using eight station-hour features. A warning at probability >= 0.4 supports a human dispatcher; it is not an automatic dispatch system.
+
+## How to run it
+From the repository root, using a Conda-enabled terminal:
+
+```powershell
+conda env create -f environment.yml
+conda activate lab10-ship-a-model
+python -m pip install -e .
+python -c "import sklearn, gradio, yaml; print('Imports OK')"
+python -m stationwatch.cli sweep --config configs/base.yaml
+$env:MODEL_ROOT="registry"
+$env:MODEL_VERSION="v0002"
+python -m stationwatch.serve
+```
+
+The archive already contains two preliminary model versions and measured reports. For a clean local run in Python 3.12, move the supplied registry and reports outside the repository before running the sweep; this creates v0001 and v0002 again without overwriting existing versions. Otherwise each sweep appends two new versions, and `reports/final.json` identifies the newly selected version. Select that version explicitly and update the card link and report if shipping it instead. Do not tune after inspecting test results. Repeat the fixed workflow only for reproducibility. See [LAB_GUIDE.md](LAB_GUIDE.md) for the Git sequence and fresh-clone checks.
+
+```powershell
+python -m ruff format --check .
+python -m ruff check .
+python -m pytest
+```
+
+## Configuration
+A frozen `Config` validates settings at construction. Precedence (weakest first): defaults, YAML, `STATIONWATCH_*` environment variables, explicit CLI options. Unknown settings and invalid values fail clearly. Example: `python -m stationwatch.cli sweep --config configs/forest.yaml --threshold 0.4 --seed 42`. The sweep always compares both model families; the config provides shared settings and defaults. The grid uses C = 0.01, 0.1, 1.0 and forest depth = 3, 6, 10. `.env.example` documents environment variables; it is not automatically loaded. Set variables in the shell. Never commit `.env`. Use the same seed and threshold for exact reproduction.
+
+## Data and split
+`make_station_hours()` with default arguments produces 6,000 invented rows: 4,491 negatives and 1,509 positives. The original generator is unchanged. One stratified split (seed 42) produces 3,600 training, 1,200 validation and 1,200 test rows. All candidates and seed repeats use identical rows; the repeat changes model initialization only, not the split. The separate split test confirms that changing the split seed changes the fingerprint. The training fingerprint is SHA-256 of the sorted indexed training CSV: `6f47de3d3e25403405c6203dea5ad28f99f41db6866d73d6b5a30c82d28b4db0`.
+
+## Experiments
+Positive-class F1 is the selection metric because the majority classifier misses all empty stations despite high accuracy. Logistic regression uses training-only scaling. Random Forest uses 100 trees. The same 0.4 warning threshold applies throughout. Every run appends settings, split seed, training fingerprint, Git commit (or unknown), and validation metrics to `runs/runs.jsonl`. The current sweep is exported to `reports/results.csv`. No test score is logged during selection.
+
+| Candidate | Validation accuracy | Positive F1 |
+|---|---:|---:|
+| Majority | 0.7483 | 0.0000 |
+| Logistic C=0.01 | 0.8400 | 0.6779 |
+| Logistic C=0.1 | 0.8400 | 0.6863 |
+| Logistic C=1.0 | 0.8383 | 0.6830 |
+| Forest depth=3 | 0.8300 | 0.6577 |
+| Forest depth=6 | 0.8267 | 0.6698 |
+| Forest depth=10 | 0.8317 | 0.6742 |
+
+Logistic C=0.1 won by validation F1. Seeds 42, 43 and 44 on the same split yielded F1 0.6863 each; repeating seed 42 gave identical metrics. Treat candidates within the greater of seed range width or 0.005 F1 as practically tied: C=0.1 and C=1.0. The highest observed F1 breaks that tie, not a claim of statistical superiority. Test rows were scored once in the initial sweep, only for the chosen model.
+
+| Final test measure | Value |
+|---|---:|
+| Accuracy | 0.8458 |
+| F1 | 0.6912 |
+| Precision | 0.6970 |
+| Recall | 0.6854 |
+| True negatives | 808 |
+| False positives | 90 |
+| False negatives | 95 |
+| True positives | 207 |
+
+See [final.json](reports/final.json), [results.csv](reports/results.csv) and [REPORT.md](REPORT.md). These are actual preliminary measurements in Python 3.13.5, not a certified Python 3.12 reproduction.
+
+## Versions
+- v0001: runner-up logistic C=1.0, validation only.
+- v0002: selected logistic C=0.1, validation and final test metrics.
+
+Each version contains model.joblib, metadata.json and generated MODEL_CARD.md. Saves allocate a new directory, never overwrite existing ones. Loading checks SHA-256 before deserialization. Joblib uses pickle: **never load model files from other people or untrusted sources**, because deserialization can execute arbitrary code. A matching hash only verifies integrity against metadata, not authenticity. The metadata records library versions, data fingerprint and settings. Rebuild in the pinned environment before final submission if necessary.
+
+## Running the app
+Set `MODEL_ROOT` and `MODEL_VERSION` as shown above; the app explicitly serves v0002 on port 7860. It returns the probability and a warning; validates all eight values, integer fields and bikes <= capacity. Bounds are chosen for this demo (temperature -40 to 55 C, rain 0 to 20 mm; other fields match the generator's domain). A nonexistent version gives a clear message listing available versions. [app_check.txt](reports/app_check.txt) records actual live local API checks from the build environment. Repeat in your own browser and update the evidence. The sweep creates results.csv and final.json; the app check is collected separately.
+
+## Tests
+Twelve collected cases cover ten test functions, including parametrized precedence, invalid settings, split integrity, reproducibility, baseline comparison, tracking, registry numbering/loading, damaged model rejection, cards and app input. In the build environment, `python -m pytest -q` returned 12 passed. Ruff was unavailable; run the formatting and lint corrections from LAB_GUIDE.md before claiming all checks pass. Python 3.12 Conda and fresh-clone verification remain pending. The instructor's file is excluded from Ruff to preserve its bytes. The requirements pin observed installed versions except Ruff, whose proposed pin must be verified locally.
+
+## Limitations
+All rows are invented, not real station histories. No station IDs, temporal holdout, real weather drift, dispatch outcomes or probability calibration study. The test model missed 95 of 302 empty stations and raised 90 false alarms. Validate on real operations data before relying on it. The current results are for the supplied synthetic data and a fixed threshold, not proof of operational savings.
