@@ -15,13 +15,19 @@ conda env create -f environment.yml
 conda activate lab10-ship-a-model
 python -m pip install -e .
 python -c "import sklearn, gradio, yaml; print('Imports OK')"
-python -m stationwatch.cli sweep --config configs/base.yaml
+# Reproduce using the separate-output command below before replacing any reports.
 $env:MODEL_ROOT="registry"
 $env:MODEL_VERSION="v0002"
 python -m stationwatch.serve
 ```
 
-The archive already contains two preliminary model versions and measured reports. For a clean local run in Python 3.12, move the supplied registry and reports outside the repository before running the sweep; this creates v0001 and v0002 again without overwriting existing versions. Otherwise each sweep appends two new versions, and `reports/final.json` identifies the newly selected version. Select that version explicitly and update the card link and report if shipping it instead. Do not tune after inspecting test results. Repeat the fixed workflow only for reproducibility. See [LAB_GUIDE.md](LAB_GUIDE.md) for the Git sequence and fresh-clone checks.
+The archive includes two committed model versions and numerical reports. To reproduce without overwriting these versions, run the fixed sweep from a fresh clone with separate output directories:
+
+```powershell
+python -m stationwatch.cli sweep --config configs/base.yaml --registry-dir registry_recheck --runs-dir runs --reports reports_recheck
+```
+
+Compare the regenerated numerical reports and fingerprints with the archived reports. The default sweep appends new model versions if the registry already exists; for a clean default run, first move the existing `registry/` and `reports/` to a new backup directory outside the repository. Clear unintended `STATIONWATCH_*` overrides before running. Do not tune after inspecting test scores. See [SETUP_AND_SUBMISSION.md](SETUP_AND_SUBMISSION.md) for the Git workflow and fresh-clone checks; its preliminary instructions should be interpreted in light of the verification status below.
 
 ```powershell
 python -m ruff format --check .
@@ -29,11 +35,24 @@ python -m ruff check .
 python -m pytest
 ```
 
+The default command for recreating numerical reports (after backing up existing outputs if required) is:
+
+```powershell
+python -m stationwatch.cli sweep --config configs/base.yaml
+```
+
 ## Configuration
 A frozen `Config` validates settings at construction. Precedence (weakest first): defaults, YAML, `STATIONWATCH_*` environment variables, explicit CLI options. Unknown settings and invalid values fail clearly. Example: `python -m stationwatch.cli sweep --config configs/forest.yaml --threshold 0.4 --seed 42`. The sweep always compares both model families; the config provides shared settings and defaults. The grid uses C = 0.01, 0.1, 1.0 and forest depth = 3, 6, 10. `.env.example` documents environment variables; it is not automatically loaded. Set variables in the shell. Never commit `.env`. Use the same seed and threshold for exact reproduction.
 
 ## Data and split
-`make_station_hours()` with default arguments produces 6,000 invented rows: 4,491 negatives and 1,509 positives. The original generator is unchanged. One stratified split (seed 42) produces 3,600 training, 1,200 validation and 1,200 test rows. All candidates and seed repeats use identical rows; the repeat changes model initialization only, not the split. The separate split test confirms that changing the split seed changes the fingerprint. The training fingerprint is SHA-256 of the sorted indexed training CSV: `6f47de3d3e25403405c6203dea5ad28f99f41db6866d73d6b5a30c82d28b4db0`.
+`make_station_hours()` with default arguments produces 6,000 invented rows: 4,491 negatives and 1,509 positives. The original generator is unchanged. One stratified split (seed 42) produces 3,600 training, 1,200 validation and 1,200 test rows. All candidates and seed repeats use identical rows; the repeat changes model initialization only, not the split. The separate split test confirms that changing the split seed changes the fingerprint. The training fingerprint is SHA-256 of the sorted indexed training CSV (float format `%.10g`). Two fingerprints are present in the supplied archive:
+
+| Evidence | Training SHA-256 |
+|---|---|
+| Archived reports and registry | `6f47de3d3e25403405c6203dea5ad28f99f41db6866d73d6b5a30c82d28b4db0` |
+| Newer logged sweep | `15d552254636bcba32c047f51a5e4476aacff8e6248326c5cd559cd551d8ee88` |
+
+All corresponding validation metrics agree exactly, but the fingerprint discrepancy remains unresolved. CSV serialization or environment differences are possible explanations, not established causes. Do not manually replace either hash. The archived generator's SHA-256 matches `ORIGINAL_SHA256.txt` (an optional integrity reference).
 
 ## Experiments
 Positive-class F1 is the selection metric because the majority classifier misses all empty stations despite high accuracy. Logistic regression uses training-only scaling. Random Forest uses 100 trees. The same 0.4 warning threshold applies throughout. Every run appends settings, split seed, training fingerprint, Git commit (or unknown), and validation metrics to `runs/runs.jsonl`. The current sweep is exported to `reports/results.csv`. No test score is logged during selection.
@@ -61,19 +80,42 @@ Logistic C=0.1 won by validation F1. Seeds 42, 43 and 44 on the same split yield
 | False negatives | 95 |
 | True positives | 207 |
 
-See [final.json](reports/final.json), [results.csv](reports/results.csv) and [REPORT.md](REPORT.md). These are actual preliminary measurements in Python 3.13.5, not a certified Python 3.12 reproduction.
+See [final.json](reports/final.json), [results.csv](reports/results.csv) and [REPORT.md](REPORT.md).
+
+### Experiment reconciliation
+
+The supplied run log contains 20 records: ten original records with code version `unknown`, and ten newer records with commit `7d5810641cc78347918a031aaae1ff8e298942a6`. All ten corresponding validation metric dictionaries match exactly, including the seed repeats. The exported CSV and final JSON still carry `unknown` and the original fingerprint. The newer log contains validation metrics only, so it cannot independently confirm the newer held-out test scores. The table above therefore reports the archived test results, not a newly verified test evaluation. Preserve the validation-selected winner and reconcile the regenerated JSON, CSV, registry and model cards before claiming complete Python 3.12 reproduction.
 
 ## Versions
 - v0001: runner-up logistic C=1.0, validation only.
 - v0002: selected logistic C=0.1, validation and final test metrics.
 
-Each version contains model.joblib, metadata.json and generated MODEL_CARD.md. Saves allocate a new directory, never overwrite existing ones. Loading checks SHA-256 before deserialization. Joblib uses pickle: **never load model files from other people or untrusted sources**, because deserialization can execute arbitrary code. A matching hash only verifies integrity against metadata, not authenticity. The metadata records library versions, data fingerprint and settings. Rebuild in the pinned environment before final submission if necessary.
+Each version contains model.joblib, metadata.json and generated MODEL_CARD.md. Saves allocate a new directory, never overwrite existing ones. Loading checks SHA-256 before deserialization. Joblib uses pickle: **never load model files from other people or untrusted sources**, because deserialization can execute arbitrary code. A matching hash only verifies integrity against metadata, not authenticity. The metadata records library versions, data fingerprint and settings. Both archived model files match the SHA-256 values recorded in their metadata (verified directly from the ZIP). Their metadata still carries the original fingerprint and code version `unknown`; the newer log alone does not establish that these model files were regenerated.
 
 ## Running the app
-Set `MODEL_ROOT` and `MODEL_VERSION` as shown above; the app explicitly serves v0002 on port 7860. It returns the probability and a warning; validates all eight values, integer fields and bikes <= capacity. Bounds are chosen for this demo (temperature -40 to 55 C, rain 0 to 20 mm; other fields match the generator's domain). A nonexistent version gives a clear message listing available versions. [app_check.txt](reports/app_check.txt) records actual live local API checks from the build environment. Repeat in your own browser and update the evidence. The sweep creates results.csv and final.json; the app check is collected separately.
+Set `MODEL_ROOT` and `MODEL_VERSION` as shown above; the app explicitly serves v0002 on port 7860. It returns the probability and a warning; validates all eight values, integer fields and bikes <= capacity. Bounds are chosen for this demo (temperature -40 to 55 C, rain 0 to 20 mm; other fields match the generator's domain). A nonexistent version gives a clear message listing available versions. [app_check.txt](reports/app_check.txt) currently records live API checks from the original Python 3.13.5 / Gradio 6.5.1 build. Local browser screenshots additionally confirm:
+
+| Check | Observed local browser response |
+|---|---|
+| Valid prediction | Chance of running empty: 0.8175 (81.75%). Warning: consider restocking. |
+| Invalid hour = 99 | Input error: hour must be in range 5 to 22 and integral. |
+
+Feature order: `hour, weekday, temp_c, rain_mm, capacity, bikes_now, event_nearby, minutes_since_restock`. The prescribed valid input is `8, 1, 18, 0, 23, 3, 0, 360`; the last input is not visible in the supplied browser screenshots. Confirm it before recording the evidence. Capture the actual startup line and missing-version (`v9999`) message in the required environment and replace the earlier API evidence. Restore `v0002` after testing. The sweep creates `results.csv` and `final.json`; app evidence is captured separately.
+
+For Windows CMD rather than PowerShell:
+
+```cmd
+set MODEL_ROOT=registry
+set MODEL_VERSION=v0002
+python -m stationwatch.serve
+```
 
 ## Tests
-Twelve collected cases cover ten test functions, including parametrized precedence, invalid settings, split integrity, reproducibility, baseline comparison, tracking, registry numbering/loading, damaged model rejection, cards and app input. In the build environment, `python -m pytest -q` returned 12 passed. Ruff was unavailable; run the formatting and lint corrections from LAB_GUIDE.md before claiming all checks pass. Python 3.12 Conda and fresh-clone verification remain pending. The instructor's file is excluded from Ruff to preserve its bytes. The requirements pin observed installed versions except Ruff, whose proposed pin must be verified locally.
+The supplied test file contains ten test functions and twelve collected cases because the configuration precedence test has three parameter combinations. Coverage includes invalid settings, split sizes and disjoint rows, seed reproducibility, baseline comparison, tracking, versioned saving/loading, damaged model rejection, model card headings and application input validation (including missing input).
+
+Local terminal evidence confirms Python **3.12.16** in Conda environment `lab10-ship-a-model` and **12 passed in 16.68s**. The official environment requires Python 3.12, so the observed local version is compliant. The archive pins Gradio 6.5.1, but the current installed Gradio version and other pins still need confirmation with `python -m pip freeze`. Ruff format/lint and fresh-clone execution have not been independently verified in this review.
+
+The archived Git history has seven commits and both model versions and all three required reports are tracked. However, the root commit added README and .gitignore; `bike_data.py` was added alone in the next commit. This differs from the instructor's first-commit requirement. Do not rewrite published history without checking with the instructor. The optional original checksum file is untracked. The instructor's generator is excluded from Ruff to preserve its bytes.
 
 ## Limitations
 All rows are invented, not real station histories. No station IDs, temporal holdout, real weather drift, dispatch outcomes or probability calibration study. The test model missed 95 of 302 empty stations and raised 90 false alarms. Validate on real operations data before relying on it. The current results are for the supplied synthetic data and a fixed threshold, not proof of operational savings.

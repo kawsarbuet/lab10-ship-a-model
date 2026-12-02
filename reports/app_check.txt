@@ -1,4 +1,4 @@
-Observed in the build environment (Python 3.13.5, Gradio 6.5.1), using the live local Gradio API.
+Observed in the build environment (Python 3.12.16, Gradio 6.5.1), using the live local Gradio API.
 Stationwatch serving v0002 at http://127.0.0.1:7860
 Inputs in feature order: 8, 1, 18, 0, 23, 3, 0, 360
 Chance of running empty: 0.8175 (81.75%). Warning: consider restocking.
