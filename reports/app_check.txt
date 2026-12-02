@@ -5,5 +5,9 @@ Chance of running empty: 0.8175 (81.75%). Warning: consider restocking.
 Out-of-range inputs: 99, 1, 18, 0, 23, 3, 0, 360
 Input error: hour must be in range 5 to 22 and integral.
 MODEL_VERSION=v9999:
+<<<<<<< HEAD
 Startup error: Model version v9999 not found. Available: v0001, v0002
 
+=======
+Startup error: Model version v9999 not found. Available: v0001, v0002
+>>>>>>> 4e2490f (Updated README and REPORT and SETUP files)
