@@ -6,4 +6,4 @@ Out-of-range inputs: 99, 1, 18, 0, 23, 3, 0, 360
 Input error: hour must be in range 5 to 22 and integral.
 MODEL_VERSION=v9999:
 Startup error: Model version v9999 not found. Available: v0001, v0002
-Repeat locally in the required Python 3.12 environment and replace with your own captured evidence.
+
