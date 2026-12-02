@@ -27,7 +27,7 @@ The archive includes two committed model versions and numerical reports. To repr
 python -m stationwatch.cli sweep --config configs/base.yaml --registry-dir registry_recheck --runs-dir runs --reports reports_recheck
 ```
 
-Compare the regenerated numerical reports and fingerprints with the archived reports. The default sweep appends new model versions if the registry already exists; for a clean default run, first move the existing `registry/` and `reports/` to a new backup directory outside the repository. Clear unintended `STATIONWATCH_*` overrides before running. Do not tune after inspecting test scores. See [SETUP_AND_SUBMISSION.md](SETUP_AND_SUBMISSION.md) for the Git workflow and fresh-clone checks; its preliminary instructions should be interpreted in light of the verification status below.
+Compare the regenerated numerical reports and fingerprints with the archived reports. The default sweep appends new model versions if the registry already exists; for a clean default run, first move the existing `registry/` and `reports/` to a new backup directory outside the repository. Clear unintended `STATIONWATCH_*` overrides before running. Do not tune after inspecting test scores. See [SETUP_AND_SUBMISSION.md](SETUP_AND_SUBMISSION.md) for the Git workflow and fresh-clone checks. The published application evidence has been updated; experiment reconciliation remains a separate check.
 
 ```powershell
 python -m ruff format --check .
@@ -52,7 +52,7 @@ A frozen `Config` validates settings at construction. Precedence (weakest first)
 | Archived reports and registry | `6f47de3d3e25403405c6203dea5ad28f99f41db6866d73d6b5a30c82d28b4db0` |
 | Newer logged sweep | `15d552254636bcba32c047f51a5e4476aacff8e6248326c5cd559cd551d8ee88` |
 
-All corresponding validation metrics agree exactly, but the fingerprint discrepancy remains unresolved. CSV serialization or environment differences are possible explanations, not established causes. Do not manually replace either hash. The archived generator's SHA-256 matches `ORIGINAL_SHA256.txt` (an optional integrity reference).
+All corresponding validation metrics agree exactly, but the fingerprint discrepancy remains unresolved. CSV serialization (including platform-dependent line endings) or environment differences are possible explanations, not established causes. Compare fresh-run fingerprints and artifacts using the prescribed Python 3.12 environment; identical validation metrics alone do not prove identical training rows. Do not manually replace either hash. The archived generator's SHA-256 matches `ORIGINAL_SHA256.txt` (an optional integrity reference).
 
 ## Experiments
 Positive-class F1 is the selection metric because the majority classifier misses all empty stations despite high accuracy. Logistic regression uses training-only scaling. Random Forest uses 100 trees. The same 0.4 warning threshold applies throughout. Every run appends settings, split seed, training fingerprint, Git commit (or unknown), and validation metrics to `runs/runs.jsonl`. The current sweep is exported to `reports/results.csv`. No test score is logged during selection.
@@ -93,14 +93,16 @@ The supplied run log contains 20 records: ten original records with code version
 Each version contains model.joblib, metadata.json and generated MODEL_CARD.md. Saves allocate a new directory, never overwrite existing ones. Loading checks SHA-256 before deserialization. Joblib uses pickle: **never load model files from other people or untrusted sources**, because deserialization can execute arbitrary code. A matching hash only verifies integrity against metadata, not authenticity. The metadata records library versions, data fingerprint and settings. Both archived model files match the SHA-256 values recorded in their metadata (verified directly from the ZIP). Their metadata still carries the original fingerprint and code version `unknown`; the newer log alone does not establish that these model files were regenerated.
 
 ## Running the app
-Set `MODEL_ROOT` and `MODEL_VERSION` as shown above; the app explicitly serves v0002 on port 7860. It returns the probability and a warning; validates all eight values, integer fields and bikes <= capacity. Bounds are chosen for this demo (temperature -40 to 55 C, rain 0 to 20 mm; other fields match the generator's domain). A nonexistent version gives a clear message listing available versions. [app_check.txt](reports/app_check.txt) currently records live API checks from the original Python 3.13.5 / Gradio 6.5.1 build. Local browser screenshots additionally confirm:
+Set `MODEL_ROOT` and `MODEL_VERSION` as shown above; the app explicitly serves v0002 on port 7860. It returns the probability and a warning; validates all eight values, integer fields and bikes <= capacity. Bounds are chosen for this demo (temperature -40 to 55 C, rain 0 to 20 mm; other fields match the generator's domain). A nonexistent version gives a clear message listing available versions. [app_check.txt](reports/app_check.txt) now records local verification in Python 3.12.16 and Gradio 6.5.1, with all four required evidence items:
 
-| Check | Observed local browser response |
+| Check | Recorded response |
 |---|---|
-| Valid prediction | Chance of running empty: 0.8175 (81.75%). Warning: consider restocking. |
-| Invalid hour = 99 | Input error: hour must be in range 5 to 22 and integral. |
+| Startup | `Stationwatch serving v0002 at http://127.0.0.1:7860` |
+| Valid prediction | Probability 0.8175 (81.75%); restocking warning |
+| Invalid hour = 99 | `Input error: hour must be in range 5 to 22 and integral.` |
+| Missing model v9999 | Missing-version error listing v0001 and v0002 |
 
-Feature order: `hour, weekday, temp_c, rain_mm, capacity, bikes_now, event_nearby, minutes_since_restock`. The prescribed valid input is `8, 1, 18, 0, 23, 3, 0, 360`; the last input is not visible in the supplied browser screenshots. Confirm it before recording the evidence. Capture the actual startup line and missing-version (`v9999`) message in the required environment and replace the earlier API evidence. Restore `v0002` after testing. The sweep creates `results.csv` and `final.json`; app evidence is captured separately.
+Feature order: `hour, weekday, temp_c, rain_mm, capacity, bikes_now, event_nearby, minutes_since_restock`. The published evidence records valid input `8, 1, 18, 0, 23, 3, 0, 360` and invalid input `99, 1, 18, 0, 23, 3, 0, 360`. Local browser screenshots corroborate the prediction and invalid-hour response. The startup and missing-version messages and Gradio version are recorded in the published evidence file; they have not been independently rerun in this review. Restore `v0002` after testing `v9999`. The sweep creates `results.csv` and `final.json`; app evidence is captured separately.
 
 For Windows CMD rather than PowerShell:
 
@@ -113,9 +115,9 @@ python -m stationwatch.serve
 ## Tests
 The supplied test file contains ten test functions and twelve collected cases because the configuration precedence test has three parameter combinations. Coverage includes invalid settings, split sizes and disjoint rows, seed reproducibility, baseline comparison, tracking, versioned saving/loading, damaged model rejection, model card headings and application input validation (including missing input).
 
-Local terminal evidence confirms Python **3.12.16** in Conda environment `lab10-ship-a-model` and **12 passed in 16.68s**. The official environment requires Python 3.12, so the observed local version is compliant. The archive pins Gradio 6.5.1, but the current installed Gradio version and other pins still need confirmation with `python -m pip freeze`. Ruff format/lint and fresh-clone execution have not been independently verified in this review.
+Local terminal evidence confirms Python **3.12.16** in Conda environment `lab10-ship-a-model` and **12 passed in 16.68s**. The official environment requires Python 3.12, so the observed local version is compliant. The published application evidence records Gradio 6.5.1, matching the pinned version. Check all installed dependency pins with `python -m pip freeze`. Ruff format/lint and fresh-clone execution remain unverified in the supplied evidence; run all three checks from a fresh clone before submission.
 
-The archived Git history has seven commits and both model versions and all three required reports are tracked. However, the root commit added README and .gitignore; `bike_data.py` was added alone in the next commit. This differs from the instructor's first-commit requirement. Do not rewrite published history without checking with the instructor. The optional original checksum file is untracked. The instructor's generator is excluded from Ruff to preserve its bytes.
+The previously reviewed archive has seven commits and both model versions and all three required reports are tracked. However, the root commit added README and .gitignore; `bike_data.py` was added alone in the next commit. This differs from the instructor's first-commit requirement. Do not rewrite published history without checking with the instructor. The optional original checksum file is untracked. The instructor's generator is excluded from Ruff to preserve its bytes.
 
 ## Limitations
 All rows are invented, not real station histories. No station IDs, temporal holdout, real weather drift, dispatch outcomes or probability calibration study. The test model missed 95 of 302 empty stations and raised 90 false alarms. Validate on real operations data before relying on it. The current results are for the supplied synthetic data and a fixed threshold, not proof of operational savings.
