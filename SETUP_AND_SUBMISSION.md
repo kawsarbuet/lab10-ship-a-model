@@ -1,6 +1,9 @@
 # Lab 10 completion guide (Windows PowerShell)
 
-1. Extract into a new folder, open the repository root in VS Code. Do not edit bike_data.py. Verify its SHA-256 against ORIGINAL_SHA256.txt with `Get-FileHash bike_data.py`.
+1. 1. GitHub first commit (important): 
+Create a new repository `lab10-ship-a-model`.
+
+From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code. Do not edit bike_data.py. 
 2. First commit must contain only the original generator:
    ```powershell
    git status
