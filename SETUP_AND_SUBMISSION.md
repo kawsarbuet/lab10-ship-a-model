@@ -7,10 +7,10 @@
    git clone https://github.com/kawsarbuet/lab10-ship-a-model
    git branch -M main
    cd lab10-ship-a-model
-   git init -b main
    git add bike_data.py
    git commit -m "Add unchanged instructor generator"
    git show --stat HEAD
+   git push
    ```
 3. Create the environment:
    ```powershell
@@ -22,6 +22,7 @@
    ```
    Python must be 3.12. Confirm exact versions against the requirements. The proposed Ruff pin was not installable here; if needed install Ruff locally and update its pin to the exact installed version. Do not change the generator. Format and lint authored code:
    ```powershell
+   python -m ruff format --check .
    python -m ruff format .
    python -m ruff check . --fix
    python -m ruff check .
@@ -32,10 +33,13 @@
    ```powershell
    git add .gitignore .env.example environment.yml requirements.txt requirements-dev.txt pyproject.toml configs/ src/stationwatch/__init__.py src/stationwatch/config.py src/stationwatch/data.py
    git commit -m "Add validated configuration and fixed data split"
+   git push
    git add src/stationwatch/train.py src/stationwatch/tracking.py src/stationwatch/cli.py src/stationwatch/registry.py src/stationwatch/card.py
    git commit -m "Implement tracked sweep and versioned model registry"
+   git push
    git add src/stationwatch/serve.py tests/
    git commit -m "Add Gradio service and automated tests"
+   git push
    ```
 5. The supplied registry/reports are preliminary actual results. Move them outside the repository to a NEW backup folder (never overwrite old models), then regenerate with the required Python version. Remove any inherited STATIONWATCH_* environment overrides first unless intentional.
    ```powershell
@@ -60,16 +64,12 @@
    Record the missing-version message. Save all four pieces of evidence to reports/app_check.txt. The supplied evidence is from a real local API check here, not your own browser.
 7. Commit results and both versions (unlike Lab 09, registry weights MUST be committed):
    ```powershell
-   git add registry/ reports/ README.md REPORT.md LAB_GUIDE.md ORIGINAL_SHA256.txt
+   git add registry/ reports/ README.md REPORT.md SETUP_AND_SUBMISSION.md
    git commit -m "Record measured results and ship two model versions"
+   git push
    git status
    git log --oneline
    git ls-files registry/ reports/
    ```
-8. Create a GitHub repository named lab10-ship-a-model (empty, no auto README). Add your actual remote and push:
-   ```powershell
-   git remote add origin https://github.com/YOUR_USERNAME/lab10-ship-a-model.git
-   git push -u origin main
-   ```
-9. Fresh clone into a different folder. Create the environment from environment.yml on a clean machine or verify the same pinned environment. Run all three mandatory checks. To reproduce without overwriting the committed versions, run the same sweep in the fresh clone with `--registry-dir registry_recheck --runs-dir runs --reports reports_recheck`; compare numerical metrics, not path/commit/version metadata. The default command regenerates reports/ and appends versions; alternatively move registry/reports outside the clone first and use the default command. Repeat the app evidence separately. Do not commit the temporary reproduction folder. Start the committed model and test it.
-10. Submit the GitHub URL only in Blackboard. Public, or private shared only with hossein.pourmodheji@humber.ca. Confirm accessibility. No Hugging Face or Docker needed. Ensure five meaningful commits, two versions, exact README headings, 250–400 word report, and no credentials in Git history.
+8. Fresh clone into a different folder. Create the environment from environment.yml on a clean machine or verify the same pinned environment. Run all three mandatory checks. To reproduce without overwriting the committed versions, run the same sweep in the fresh clone with `--registry-dir registry_recheck --runs-dir runs --reports reports_recheck`; compare numerical metrics, not path/commit/version metadata. The default command regenerates reports/ and appends versions; alternatively move registry/reports outside the clone first and use the default command. Repeat the app evidence separately. Do not commit the temporary reproduction folder. Start the committed model and test it.
+9. Submit the GitHub URL only in Blackboard. Public, or private shared only with the instructor. Confirm accessibility. No Hugging Face or Docker needed. Ensure five meaningful commits, two versions, exact README headings, 250–400 word report, and no credentials in Git history.
