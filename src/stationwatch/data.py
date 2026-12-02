@@ -16,10 +16,14 @@ def split_data(seed):
 
 
 def fingerprint(frame):
-    payload = frame.sort_index().to_csv(
-        index=True,
-        float_format="%.10g",
-        lineterminator="\n",
-    ).encode("utf-8")
+    payload = (
+        frame.sort_index()
+        .to_csv(
+            index=True,
+            float_format="%.10g",
+            lineterminator="\n",
+        )
+        .encode("utf-8")
+    )
 
     return hashlib.sha256(payload).hexdigest()
