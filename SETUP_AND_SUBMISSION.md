@@ -4,7 +4,10 @@
 Create a new repository `lab10-ship-a-model`.
 
 From the cloned `lab10-ship-a-model` folder: open the repository root in VS Code. Do not edit bike_data.py. 
+<<<<<<< HEAD
 
+=======
+>>>>>>> cefd19d (Updated README and REPORT and SETUP files)
 2. First commit must contain only the original generator:
    ```powershell
    git status
